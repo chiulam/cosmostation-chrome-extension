@@ -38,6 +38,7 @@ import type { RewardDetails } from './cosmos/reward';
 import type { UnbondingResponses } from './cosmos/undelegation';
 import type { Erc20Balance } from './evm/balance';
 import type { IotaGetBalance } from './iota/api';
+import type { SolanaGetTokenAccountsByOwnerValue } from './solana/api';
 import type { SuiGetBalance } from './sui/api';
 
 export type AccountType = 'PRIVATE_KEY' | 'MNEMONIC';
@@ -158,6 +159,14 @@ export interface AccountAddressBalanceIota {
   balances: IotaGetBalance[];
 }
 
+export interface AccountAddressBalanceSolana {
+  id: Chain['id'];
+  chainId: Chain['chainId'];
+  chainType: ChainType;
+  address: string;
+  balance: number;
+}
+
 export interface AccountAddressDelegationsIota {
   id: Chain['id'];
   chainId: Chain['chainId'];
@@ -187,6 +196,14 @@ export interface AccountAddressBalanceCw20 {
   chainType: ChainType;
   address: string;
   balances: Cw20Balance[];
+}
+
+export interface AccountAddressBalanceSplToken {
+  id: Chain['id'];
+  chainId: Chain['chainId'];
+  chainType: ChainType;
+  address: string;
+  balances: SolanaGetTokenAccountsByOwnerValue[];
 }
 
 export interface AccountCosmosAsset {

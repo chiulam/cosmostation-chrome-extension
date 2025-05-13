@@ -6,8 +6,8 @@ import { BALANCE_FETCH_TIME_OUT_MS } from '@/constants/common';
 import type { CosmosBalance, CosmosBalanceResponse, CosmosCw20BalanceResponse } from '@/types/cosmos/api';
 import type { EvmRpcGetBalanceResponse } from '@/types/evm/api';
 import type {
-  SolanaGetBalanceResult,
-  SolanaGetTokenAccountsByOwnerResult,
+  SolanaGetBalance,
+  SolanaGetTokenAccountsByOwner,
   SolanaRpcGetBalanceResponse,
   SolanaRpcGetTokenAccountsByOwnerResponse,
 } from '@/types/solana/api';
@@ -187,7 +187,7 @@ export const fetchMultiERC20Balances = async (
   });
 };
 
-export const fetchSolanaBalances = async (address: string, rpcUrls: string[]): Promise<SolanaGetBalanceResult> => {
+export const fetchSolanaBalances = async (address: string, rpcUrls: string[]): Promise<SolanaGetBalance> => {
   return await fetchWithFailover(rpcUrls, async (rpcUrl) => {
     const body = {
       jsonrpc: '2.0',
@@ -211,7 +211,7 @@ export const fetchSolanaBalances = async (address: string, rpcUrls: string[]): P
   });
 };
 
-export const fetchSolanaSplTokenBalances = async (address: string, programId: string, rpcUrls: string[]): Promise<SolanaGetTokenAccountsByOwnerResult> => {
+export const fetchSolanaSplTokenBalances = async (address: string, programId: string, rpcUrls: string[]): Promise<SolanaGetTokenAccountsByOwner> => {
   return await fetchWithFailover(rpcUrls, async (rpcUrl) => {
     const body = {
       jsonrpc: '2.0',

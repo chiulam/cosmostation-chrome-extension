@@ -13,6 +13,8 @@ import type {
   AccountAddressBalanceCosmos,
   AccountAddressBalanceEvm,
   AccountAddressBalanceIota,
+  AccountAddressBalanceSolana,
+  AccountAddressBalanceSplToken,
   AccountAddressBalanceSui,
 } from '@/types/account';
 import type { AptosResourceResponse } from '@/types/aptos/api';
@@ -20,15 +22,24 @@ import type { AccountDetail } from '@/types/bitcoin/balance';
 import type { ChainType } from '@/types/chain';
 import type { ExtensionStorage } from '@/types/extension';
 import type { SuiRpcGetBalanceResponse } from '@/types/sui/api';
-import { fetchCosmosBalances, fetchCW20Balances, fetchERC20Balances, fetchEVMBalances, fetchMultiERC20Balances } from '@/utils/cosmos/fetch/balance';
+import {
+  fetchCosmosBalances,
+  fetchCW20Balances,
+  fetchERC20Balances,
+  fetchEVMBalances,
+  fetchMultiERC20Balances,
+  fetchSolanaBalances,
+  fetchSolanaSplTokenBalances,
+} from '@/utils/cosmos/fetch/balance';
 import { fetchIotaBalances } from '@/utils/iota/fetch/balance';
 import { isEqualsIgnoringCase } from '@/utils/string';
 
 const defaultCosmosCoinList = [{ id: 'uatom', chainId: 'cosmos', chainType: 'cosmos' }];
 const defaultEvmCoinList = [{ id: NATIVE_EVM_COIN_ADDRESS, chainId: 'ethereum', chainType: 'evm' }];
 const defaultBitcoinCoinList = [{ id: 'btc', chainId: 'bitcoin', chainType: 'bitcoin' }];
+const defaultSolanaCoinList = [{ id: 'sol', chainId: 'solana', chainType: 'solana' }];
 
-const defaultCoinList = [...defaultCosmosCoinList, ...defaultEvmCoinList, ...defaultBitcoinCoinList];
+const defaultCoinList = [...defaultCosmosCoinList, ...defaultEvmCoinList, ...defaultBitcoinCoinList, ...defaultSolanaCoinList];
 
 export async function updateDefaultAssetsBalance(id: string) {
   console.time(`default-balance-${id}`);
@@ -91,8 +102,10 @@ export async function updateBalance(id: string) {
       suiBalances(id),
       iotaBalances(id),
       bitcoinBalances(id),
+      solanaBalances(id),
       erc20Balance(id),
       cw20Balance(id),
+      splTokenBalance(id),
       customErc20Balance(id),
       customCw20Balance(id),
     ]);
@@ -527,6 +540,40 @@ async function iotaBalances(id: string) {
   await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-balance-iota`>>({ [`${id}-balance-iota`]: results });
 }
 
+async function solanaBalances(id: string) {
+  const address = await getAccountAddress(id);
+  const { solanaChains } = await getChains();
+
+  const addressWithChain = address
+    .map((addr) => {
+      const chain = solanaChains.find((chain) => chain.chainType === addr.chainType && chain.id === addr.chainId)!;
+      return { ...addr, chain };
+    })
+    .filter((addr) => addr.chain);
+
+  const { results } = await PromisePool.withConcurrency(10)
+    .for(addressWithChain)
+    .process(async (addr) => {
+      const { chainId, chainType, address, chain } = addr;
+
+      const { rpcUrls } = chain;
+
+      try {
+        const balance = await fetchSolanaBalances(address, rpcUrls.map((item) => item.url).filter(Boolean));
+
+        const result: AccountAddressBalanceSolana = { id, chainId, chainType, address, balance: balance.value };
+
+        return result;
+      } catch {
+        const result: AccountAddressBalanceSolana = { id, chainId, chainType, address, balance: 0 };
+
+        return result;
+      }
+    });
+
+  await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-balance-solana`>>({ [`${id}-balance-solana`]: results });
+}
+
 async function erc20Balance(id: string) {
   const accountAddress = await getAccountAddress(id);
   const hiddenAssets = await getHiddenAssets(id);
@@ -790,4 +837,38 @@ async function customCw20Balance(id: string) {
     });
 
   await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-custom-balance-cw20`>>({ [`${id}-custom-balance-cw20`]: results });
+}
+
+async function splTokenBalance(id: string) {
+  const address = await getAccountAddress(id);
+  const { solanaChains } = await getChains();
+
+  const addressWithChain = address
+    .map((addr) => {
+      const chain = solanaChains.find((chain) => chain.chainType === addr.chainType && chain.id === addr.chainId)!;
+      return { ...addr, chain };
+    })
+    .filter((addr) => addr.chain);
+
+  const { results } = await PromisePool.withConcurrency(10)
+    .for(addressWithChain)
+    .process(async (addr) => {
+      const { chainId, chainType, address, chain } = addr;
+
+      const { rpcUrls, programId } = chain;
+
+      try {
+        const balance = await fetchSolanaSplTokenBalances(address, programId.splToken, rpcUrls.map((item) => item.url).filter(Boolean));
+
+        const result: AccountAddressBalanceSplToken = { id, chainId, chainType, address, balances: balance.value };
+
+        return result;
+      } catch {
+        const result: AccountAddressBalanceSplToken = { id, chainId, chainType, address, balances: [] };
+
+        return result;
+      }
+    });
+
+  await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-balance-spltoken`>>({ [`${id}-balance-spltoken`]: results });
 }
