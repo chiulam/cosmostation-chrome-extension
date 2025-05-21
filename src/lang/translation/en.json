@@ -1512,6 +1512,16 @@
                 "noAmount": "Please enter the amount",
                 "recipientNetwork": "Recipient Network"
               }
+            },
+            "Solana": {
+              "index": {
+                "mint": "Mint Address",
+                "send": "Send",
+                "recipientNetwork": "Recipient Network",
+                "recipientAddress": "Recipient Address",
+                "amount": "Amount",
+                "chooseRecipientAddress": "Choose Recipient"
+              }
             }
           }
         },
