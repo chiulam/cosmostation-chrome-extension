@@ -29,7 +29,7 @@ export interface CosmosFeeInfo {
   gasCoefficient: number;
 }
 
-export type ChainType = 'cosmos' | 'evm' | 'sui' | 'aptos' | 'bitcoin' | 'iota';
+export type ChainType = 'cosmos' | 'evm' | 'sui' | 'aptos' | 'bitcoin' | 'iota' | 'gno';
 
 export type CommonChainType = 'common';
 
@@ -189,6 +189,18 @@ export interface IotaChain extends ChainBase {
   isDevnet?: boolean;
 }
 
+export interface GnoChain extends ChainBase {
+  chainType: Extract<ChainType, 'gno'>;
+  chainId: string | number;
+  mainAssetDenom: string | null;
+  chainDefaultCoinDenoms?: string[] | null;
+  rpcUrls: ChainEndpoint[];
+  accountTypes: ChainAccountType[];
+  explorer: ChainExplorer;
+  isTestnet?: boolean;
+  isDevnet?: boolean;
+}
+
 export type CustomChain = CustomCosmosChain | CustomEvmChain;
 
-export type Chain = CosmosChain | EvmChain | SuiChain | AptosChain | BitcoinChain | IotaChain;
+export type Chain = CosmosChain | EvmChain | SuiChain | AptosChain | BitcoinChain | IotaChain | GnoChain;

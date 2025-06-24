@@ -80,6 +80,10 @@ export type V11Param = {
         provider: string;
         url: string;
       }[];
+      cosmos_rpc_endpoint: {
+        provider: string;
+        url: string;
+      }[];
       rpc_endpoint?: {
         provider: string;
         url: string;
