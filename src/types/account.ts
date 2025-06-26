@@ -2,7 +2,20 @@ import type { DelegatedStake as IotaDelegatedStake } from '@iota/iota-sdk/client
 import type { DelegatedStake } from '@mysten/sui/client';
 
 import type { AptosResourceResponse } from './aptos/api';
-import type { AptosAsset, AssetId, BitcoinAsset, CosmosAsset, CosmosCw20Asset, CustomCosmosAsset, EvmAsset, EvmErc20Asset, IotaAsset, SuiAsset } from './asset';
+import type {
+  AptosAsset,
+  AssetId,
+  BitcoinAsset,
+  CosmosAsset,
+  CosmosCw20Asset,
+  CustomCosmosAsset,
+  EvmAsset,
+  EvmErc20Asset,
+  GnoAsset,
+  GnoGrc20Asset,
+  IotaAsset,
+  SuiAsset,
+} from './asset';
 import type { BitcoinBalance } from './bitcoin/balance';
 import type {
   AptosChain,
@@ -14,6 +27,7 @@ import type {
   CustomCosmosChain,
   CustomEvmChain,
   EvmChain,
+  GnoChain,
   IotaChain,
   SuiChain,
 } from './chain';
@@ -24,6 +38,7 @@ import type { LcdDelegationResponse } from './cosmos/delegation';
 import type { RewardDetails } from './cosmos/reward';
 import type { UnbondingResponses } from './cosmos/undelegation';
 import type { Erc20Balance } from './evm/balance';
+import type { Grc20Balance } from './gno/balance';
 import type { IotaGetBalance } from './iota/api';
 import type { SuiGetBalance } from './sui/api';
 
@@ -168,6 +183,14 @@ export interface AccountAddressBalanceBitcoin {
   balance: BitcoinBalance;
 }
 
+export interface AccountAddressBalanceGno {
+  id: Chain['id'];
+  chainId: Chain['chainId'];
+  chainType: ChainType;
+  address: string;
+  balance: string;
+}
+
 export interface AccountAddressBalanceErc20 {
   id: Chain['id'];
   chainId: Chain['chainId'];
@@ -182,6 +205,14 @@ export interface AccountAddressBalanceCw20 {
   chainType: ChainType;
   address: string;
   balances: Cw20Balance[];
+}
+
+export interface AccountAddressBalanceGrc20 {
+  id: Chain['id'];
+  chainId: Chain['chainId'];
+  chainType: ChainType;
+  address: string;
+  balances: Grc20Balance[];
 }
 
 export interface AccountCosmosAsset {
@@ -256,6 +287,20 @@ export interface AccountSuiAsset {
 export interface AccountBitcoinAsset {
   chain: BitcoinChain;
   asset: BitcoinAsset;
+  address: AccountAddress;
+  balance: string;
+}
+
+export interface AccountGnoAsset {
+  chain: GnoChain;
+  asset: GnoAsset;
+  address: AccountAddress;
+  balance: string;
+}
+
+export interface AccountGrc20Asset {
+  chain: GnoChain;
+  asset: GnoGrc20Asset;
   address: AccountAddress;
   balance: string;
 }
