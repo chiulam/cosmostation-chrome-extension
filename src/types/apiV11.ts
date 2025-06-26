@@ -178,3 +178,15 @@ export type V11Cw20 = {
   color?: string;
   wallet_preload?: boolean;
 };
+
+export type V11Grc20 = {
+  type: string;
+  contract: string;
+  name: string;
+  symbol: string;
+  description: string;
+  decimals: number;
+  image?: string;
+  coinGeckoId?: string;
+  wallet_preload?: boolean;
+};

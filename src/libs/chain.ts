@@ -28,7 +28,7 @@ export async function getChains() {
     };
   });
 
-  const supportedChains = chainInfos.filter((chainInfo) => chainInfo.params.chainlist_params?.is_support_extension_wallet);
+  const supportedChains = chainInfos.filter((chainInfo) => chainInfo.params.chainlist_params?.is_support_extension_wallet || chainInfo.id === 'gno-test');
 
   const cosmosChains = supportedChains.filter((chainInfo) => chainInfo.params.chainlist_params?.chain_type?.includes('cosmos'));
   const evmChains = supportedChains.filter((chainInfo) => chainInfo.params.chainlist_params?.chain_type?.includes('evm'));
@@ -415,7 +415,7 @@ export async function getChains() {
     const chainDefaultCoinDenoms = collectDefaultDenoms(chain.params.chainlist_params);
 
     const rpcUrls =
-      chain.params.chainlist_params.cosmos_rpc_endpoint?.map((endpoint) => ({
+      chain.params.chainlist_params.rpc_endpoint?.map((endpoint) => ({
         ...endpoint,
         url: removeTrailingSlash(endpoint.url),
       })) ?? [];
@@ -469,8 +469,10 @@ export async function getChains() {
     const mainAssetDenom = chain.params.chainlist_params?.staking_asset_denom ?? IOTA_COIN_TYPE;
     const chainDefaultCoinDenoms = collectDefaultDenoms(chain.params.chainlist_params);
 
+    const accountPrefix = chain.params.chainlist_params.bech_account_prefix ?? '';
+
     const rpcUrls =
-      chain.params.chainlist_params.rpc_endpoint?.map((endpoint) => ({
+      chain.params.chainlist_params.cosmos_rpc_endpoint?.map((endpoint) => ({
         ...endpoint,
         url: removeTrailingSlash(endpoint.url),
       })) ?? [];
@@ -510,6 +512,7 @@ export async function getChains() {
       rpcUrls,
       explorer,
       accountTypes,
+      accountPrefix,
     };
   });
 
