@@ -33,9 +33,33 @@ const parseGoReturnValue = (base64Data: string): string => {
   }
 };
 
+/**
+ * 잔액 데이터에서 숫자 부분과 단위 부분을 분리합니다.
+ * 예: "10000000ugnot" -> { amount: "10000000", denom: "ugnot" }
+ */
+const parseBalanceData = (base64Data: string): { amount: string; denom: string } => {
+  try {
+    const balanceData = atob(base64Data);
+    const match = balanceData.match(/^"(\d+)([a-zA-Z]+)"$/);
+
+    if (match) {
+      const [, amount, denom] = match;
+      return { amount, denom };
+    }
+
+    const numericMatch = balanceData.match(/^(\d+)$/);
+    if (numericMatch) {
+      return { amount: numericMatch[1], denom: '' };
+    }
+    return { amount: '0', denom: '' };
+  } catch {
+    return { amount: '0', denom: '' };
+  }
+};
+
 export const fetchGnoBalance = async (address: string, rpcUrls: string[]): Promise<string> => {
   return await fetchWithFailover(rpcUrls, async (rpcUrl) => {
-    const path = `auth/accounts/${address}`;
+    const path = `bank/balances/${address}`;
 
     const baseRpcUrl = removeTrailingSlash(rpcUrl);
     const response = await requestRPC<GnoAbciQueryResponse>(baseRpcUrl, 'abci_query', { path });
@@ -50,8 +74,9 @@ export const fetchGnoBalance = async (address: string, rpcUrls: string[]): Promi
       return '0';
     }
 
-    const balance = parseGoReturnValue(base64Balance);
-    return balance;
+    const { amount } = parseBalanceData(base64Balance);
+
+    return amount;
   });
 };
 
