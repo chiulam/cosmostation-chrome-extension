@@ -1,7 +1,6 @@
 import { RPC_ERROR, RPC_ERROR_MESSAGE } from '@/constants/error';
 
 import { GnoRPCError } from '../error';
-import { extensionLocalStorage } from '../storage';
 
 //path,data,height,prove
 interface GnoRPCParams {
@@ -11,10 +10,8 @@ interface GnoRPCParams {
   prove?: boolean;
 }
 
-export async function requestRPC<T>(method: string, params: GnoRPCParams, id?: string | number, url?: string) {
-  const { currentIotaNetwork } = await extensionLocalStorage();
-
-  const rpcURL = url ?? currentIotaNetwork.rpcUrls[0].url;
+export async function requestRPC<T>(url: string, method: string, params: GnoRPCParams, id?: string | number) {
+  const rpcURL = url;
 
   const rpcId = id ?? new Date().getTime();
 
