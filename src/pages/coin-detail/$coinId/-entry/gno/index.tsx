@@ -32,11 +32,7 @@ export default function Gno({ coinId }: GnoProps) {
         <SectionWrapper>
           {contractAddress && (
             <SectionContainer>
-              <ContractAddress
-                contractAddress={contractAddress}
-                title={t('pages.coin-detail.entry.contract')}
-                toastText={t('pages.coin-detail.entry.copiedContract')}
-              />
+              <ContractAddress contractAddress={contractAddress} />
             </SectionContainer>
           )}
           <SectionContainer
