@@ -13,6 +13,7 @@ import type {
   AccountAddressBalanceBitcoin,
   AccountAddressBalanceCosmos,
   AccountAddressBalanceEvm,
+  AccountAddressBalanceGno,
   AccountAddressBalanceIota,
   AccountAddressBalanceSui,
   AccountAddressLockedBalanceCosmos,
@@ -30,6 +31,7 @@ import {
   fetchEVMBalances,
   fetchMultiERC20Balances,
 } from '@/utils/cosmos/fetch/balance';
+import { fetchGnoBalance, fetchGrc20Balance } from '@/utils/gno/fetch/balance';
 import { fetchIotaBalances } from '@/utils/iota/fetch/balance';
 import { minus } from '@/utils/numbers';
 import { getUniqueChainIdWithManual, isMatchingUniqueChainId, parseUniqueChainId } from '@/utils/queryParamGenerator';
@@ -156,6 +158,9 @@ async function fetchChainBalanceByType(id: string, chainId: UniqueChainId, addre
     if (chainType === 'iota') {
       await Promise.all([iotaBalances(id, { address, chainId })]);
     }
+    if (chainType === 'gno') {
+      await Promise.all([gnoBalance(id, { address, chainId }), grc20Balance(id, { address, chainId })]);
+    }
   }
 }
 
@@ -171,8 +176,10 @@ export async function updateBalance(id: string) {
       suiBalances(id),
       iotaBalances(id),
       bitcoinBalances(id),
+      gnoBalance(id),
       erc20Balance(id),
       cw20Balance(id),
+      grc20Balance(id),
       customErc20Balance(id),
       customCw20Balance(id),
     ]);
@@ -1104,5 +1111,128 @@ async function customCw20Balance(id: string, { address, chainId }: BalanceFetchO
     await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-custom-balance-cw20`>>({ [`${id}-custom-balance-cw20`]: updatedCustomCW20Balances });
   } else {
     await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-custom-balance-cw20`>>({ [`${id}-custom-balance-cw20`]: results });
+  }
+}
+
+async function grc20Balance(id: string, { address, chainId }: BalanceFetchOption = {}) {
+  const accountAddress = await getAccountAddress(id);
+  const hiddenAssets = await getHiddenAssets(id);
+  const { gnoChains } = await getChains();
+  const { grc20Assets } = await getAssets();
+
+  const grc20AssetsWithoutHidden = grc20Assets.filter((asset) => {
+    const isAssetVisible = !hiddenAssets.find(
+      (hiddenAsset) => hiddenAsset.id === asset.id && hiddenAsset.chainId === asset.chainId && hiddenAsset.chainType === asset.chainType,
+    );
+    const isPreload = asset.wallet_preload;
+
+    return isAssetVisible || isPreload;
+  });
+
+  const isUpdateSpecificAddress = !!address && !!chainId;
+
+  const addressList = isUpdateSpecificAddress
+    ? accountAddress.filter((addr) => getUniqueChainIdWithManual(addr.chainId, addr.chainType) === chainId && isEqualsIgnoringCase(addr.address, address))
+    : accountAddress;
+
+  const addressWithChain = addressList
+    .map((addr) => {
+      const chain = gnoChains.find((chain) => chain.chainType === addr.chainType && chain.id === addr.chainId)!;
+      return { ...addr, chain };
+    })
+    .filter((addr) => addr.chain);
+
+  const { results } = await PromisePool.withConcurrency(5)
+    .for(addressWithChain)
+    .process(async (addr) => {
+      const { chainId, chainType, address, chain } = addr;
+      const { rpcUrls } = chain;
+      const assets = grc20AssetsWithoutHidden.filter((asset) => asset.chainType === addr.chainType && asset.chainId === addr.chainId);
+
+      const urls = rpcUrls.map((item) => item.url).filter(Boolean);
+
+      const { results: allBalances } = await PromisePool.withConcurrency(10)
+        .for(assets)
+        .process(async (asset) => {
+          const { id: contractAddress } = asset;
+
+          try {
+            const balance = await fetchGrc20Balance(contractAddress, address, urls);
+
+            const result = { contract: contractAddress, balance };
+
+            return result;
+          } catch {
+            const result = { contract: contractAddress, balance: '0' };
+
+            return result;
+          }
+        });
+
+      const balances = allBalances.filter((balance) => balance.balance !== '0');
+
+      const result = { id, chainId, chainType, address, balances };
+      return result;
+    });
+
+  if (isUpdateSpecificAddress) {
+    const storage = await chrome.storage.local.get<ExtensionStorage>([`${id}-balance-grc20`]);
+
+    const storedGnoBalances = storage[`${id}-balance-grc20`] || [];
+
+    const updatedGnoBalances = upsertList(storedGnoBalances, results, isSameUpsertItem, (e, i) => (e.balances = i.balances));
+
+    await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-balance-grc20`>>({ [`${id}-balance-grc20`]: updatedGnoBalances });
+  } else {
+    await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-balance-grc20`>>({ [`${id}-balance-grc20`]: results });
+  }
+}
+
+async function gnoBalance(id: string, { address, chainId }: BalanceFetchOption = {}) {
+  const accountAddress = await getAccountAddress(id);
+  const { gnoChains } = await getChains();
+
+  const isUpdateSpecificAddress = !!address && !!chainId;
+
+  const addressList = isUpdateSpecificAddress
+    ? accountAddress.filter((addr) => getUniqueChainIdWithManual(addr.chainId, addr.chainType) === chainId && isEqualsIgnoringCase(addr.address, address))
+    : accountAddress;
+
+  const addressWithChain = addressList
+    .map((addr) => {
+      const chain = gnoChains.find((chain) => chain.chainType === addr.chainType && chain.id === addr.chainId)!;
+      return { ...addr, chain };
+    })
+    .filter((addr) => addr.chain);
+
+  const { results } = await PromisePool.withConcurrency(10)
+    .for(addressWithChain)
+    .process(async (addr) => {
+      const { chainId, chainType, address, chain } = addr;
+      const { rpcUrls } = chain;
+
+      try {
+        const balance = await fetchGnoBalance(address, rpcUrls.map((item) => item.url).filter(Boolean));
+
+        const result: AccountAddressBalanceGno = { id, chainId, chainType, address, balance };
+
+        return result;
+      } catch {
+        const result: AccountAddressBalanceGno = { id, chainId, chainType, address, balance: '0' };
+
+        return result;
+      }
+    });
+
+  if (isUpdateSpecificAddress) {
+    const storage = await chrome.storage.local.get<ExtensionStorage>([`${id}-balance-gno`]);
+
+    const storedGnoBalances = storage[`${id}-balance-gno`] || [];
+
+    const updatedGnoBalance = upsertList(storedGnoBalances, results, isSameUpsertItem, (e, i) => (e.balance = i.balance));
+
+    await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-balance-gno`>>({ [`${id}-balance-gno`]: updatedGnoBalance });
+  } else {
+    await chrome.storage.local.set<Pick<ExtensionStorage, `${string}-balance-gno`>>({ [`${id}-balance-gno`]: results });
   }
 }

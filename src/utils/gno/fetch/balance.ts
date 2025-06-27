@@ -74,3 +74,35 @@ export const fetchGrc20Balance = async (contract: string, address: string, rpcUr
     return balance;
   });
 };
+
+/**
+ * GNO 네이티브 토큰 잔액을 가져옵니다.
+ * @param address - 잔액을 조회할 주소
+ * @param rpcUrls - RPC URL 배열
+ * @returns GNO 잔액 (문자열 형태)
+ */
+export const getGnoBalance = async (address: string, rpcUrls: string[]): Promise<string> => {
+  try {
+    const balance = await fetchGnoBalance(address, rpcUrls);
+    return balance;
+  } catch (error) {
+    console.error('Failed to fetch GNO balance:', error);
+    return '0';
+  }
+};
+
+/**
+ * GNO 네이티브 토큰 잔액을 숫자로 가져옵니다.
+ * @param address - 잔액을 조회할 주소
+ * @param rpcUrls - RPC URL 배열
+ * @returns GNO 잔액 (숫자 형태)
+ */
+export const getGnoBalanceAsNumber = async (address: string, rpcUrls: string[]): Promise<number> => {
+  try {
+    const balance = await fetchGnoBalance(address, rpcUrls);
+    return parseInt(balance, 10) || 0;
+  } catch (error) {
+    console.error('Failed to fetch GNO balance:', error);
+    return 0;
+  }
+};
