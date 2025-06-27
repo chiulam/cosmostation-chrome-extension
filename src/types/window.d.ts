@@ -24,6 +24,7 @@ import type {
   BitSignPsbtsResposne,
 } from '@/types/message/inject/bitcoin';
 import type { CommonRequest } from '@/types/message/inject/common';
+import type { GnoProvider } from '@/types/message/inject/gno';
 import type {
   IotaRequestDisconnectResponse,
   IotaSignAndExecuteTransactionResponse,
@@ -162,6 +163,7 @@ declare global {
       bitcoin: BitcoinProvider;
       aptos: AptosWallet;
       iota: IotaProvider;
+      gno: GnoProvider;
       providers: {
         keplr: KeplrInterface;
         metamask: EthereumProvider;
