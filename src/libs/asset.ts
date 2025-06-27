@@ -116,6 +116,7 @@ export async function getAssets() {
     aptos: filteredAptosAssets,
     bitcoin: filteredBitcoinAssets,
     iota: filteredIotaAssets,
+    gno: filteredGnoAssets,
   } = assets.reduce(
     (acc, asset) => {
       if (evmChainIds.includes(asset.chain)) {
@@ -218,7 +219,7 @@ export async function getAssets() {
     };
   });
 
-  const gnoAssets: GnoAsset[] = filteredIotaAssets.map((asset) => {
+  const gnoAssets: GnoAsset[] = filteredGnoAssets.map((asset) => {
     return {
       ...asset,
       id: asset.denom,
