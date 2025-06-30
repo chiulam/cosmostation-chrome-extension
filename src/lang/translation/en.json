@@ -742,6 +742,13 @@
             "LoadingSubTitle": "Please wait a moment",
             "goToExplorer": "Go to Explorer"
           }
+        },
+        "Gno": {
+          "index": {
+            "NoHistoryTitle": "No History",
+            "NoHistorySubTitle": "Your transaction history will be displayed here",
+            "goToExplorer": "Go to Explorer"
+          }
         }
       }
     },

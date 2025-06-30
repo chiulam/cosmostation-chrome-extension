@@ -325,6 +325,13 @@
             "NoHistoryTitle": "트랜잭션 내역이 없습니다",
             "goToExplorer": "익스플로러로 이동하기"
           }
+        },
+        "Gno": {
+          "index": {
+            "NoHistorySubTitle": "트랜잭션 내역이 여기에 표시됩니다",
+            "NoHistoryTitle": "트랜잭션 내역이 없습니다",
+            "goToExplorer": "익스플로러로 이동하기"
+          }
         }
       }
     },
