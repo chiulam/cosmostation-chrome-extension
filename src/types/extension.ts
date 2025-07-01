@@ -153,6 +153,7 @@ export interface ExtensionStorage {
   chosenSuiNetworkId: string;
   chosenBitcoinNetworkId: string;
   chosenIotaNetworkId: string;
+  chosenGnoNetworkId: string;
   currentWindowId: number | null;
   prioritizedProvider: PrioritizedProvider;
   pinnedDappIds: number[];

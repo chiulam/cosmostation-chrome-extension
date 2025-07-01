@@ -64,6 +64,7 @@ export type V11Param = {
         rate: string[];
         is_simulable: boolean;
         simulated_gas_multiply: number;
+        simulated_gas_adjustment?: number;
         init_gas_limit: number;
         fee_threshold: string;
         is_feemarket?: boolean;

@@ -28,3 +28,23 @@ export interface GnoAbciQueryResult {
 }
 
 export interface GnoAbciQueryResponse extends GnoRpc<GnoAbciQueryResult> {}
+
+export interface GnoTxResult {
+  hash: string;
+  height: string;
+  index: number;
+  tx_result: {
+    ResponseBase: {
+      Error: unknown;
+      Data: unknown;
+      Events: unknown;
+      Log: string;
+      Info: string;
+    };
+    GasWanted: string;
+    GasUsed: string;
+  };
+  tx: string;
+}
+
+export interface GnoTxResponse extends GnoRpc<GnoTxResult> {}

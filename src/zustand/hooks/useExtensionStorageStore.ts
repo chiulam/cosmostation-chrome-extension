@@ -53,6 +53,7 @@ export const initialState: ExtensionStorageState = {
   chosenAptosNetworkId: '',
   chosenBitcoinNetworkId: '',
   chosenIotaNetworkId: '',
+  chosenGnoNetworkId: '',
   currentWindowId: null,
   prioritizedProvider: {
     keplr: false,

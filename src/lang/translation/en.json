@@ -1543,6 +1543,32 @@
                 "recipientNetwork": "Recipient Network",
                 "sendReviewWithSymbol": "Confirm to Send {{symbol}}"
               }
+            },
+            "Gno": {
+              "index": {
+                "contract": "Contract",
+                "denom": "Denom",
+                "invalidAddress": "Invalid address",
+                "insufficientAmount": "Insufficient amount",
+                "tooLowAmount": "Please enter an amount greater than 0",
+                "memoOverflow": "Memo is too long. Please shorten it.",
+                "noRecipientAddress": "Please enter the recipient address",
+                "noAvailableAmount": "No available amount",
+                "noAmount": "Please enter the amount",
+                "insufficientFee": "Insufficient fee",
+                "invalidAmount": "Invalid amount",
+                "failedToCalculateTransaction": "Failed to build transaction",
+                "send": "Send",
+                "recipientAddress": "Recipient Address",
+                "amount": "Amount",
+                "memo": "Memo (Option)",
+                "chooseRecipientAddress": "Choose Recipient",
+                "sendReviewWithSymbol": "Confirm to Send {{symbol}}",
+                "sendReview": "Confirm Send",
+                "sendReviewSub": "Are you sure you want to proceed with the transfer? \nThis action cannot be undone once completed.",
+                "txProcessing": "Transaction Processing",
+                "txProcessingSub": "Please wait a moment while the transaction is being processed"
+              }
             }
           }
         },

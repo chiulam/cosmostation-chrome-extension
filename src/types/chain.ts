@@ -198,8 +198,18 @@ export interface GnoChain extends ChainBase {
   rpcUrls: ChainEndpoint[];
   accountTypes: ChainAccountType[];
   explorer: ChainExplorer;
+  feeInfo: GnoFeeInfo;
   isTestnet?: boolean;
   isDevnet?: boolean;
+}
+
+export interface GnoFeeInfo {
+  isSimulable: boolean;
+  isFeemarketEnabled: boolean;
+  gasRate: string[];
+  defaultFeeRateKey?: string;
+  defaultGasLimit: string | number;
+  gasCoefficient: number;
 }
 
 export type CustomChain = CustomCosmosChain | CustomEvmChain;
