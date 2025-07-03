@@ -11,7 +11,7 @@ export function useCurrentGnoNetwork() {
   const { chainList } = useChainList();
   const { chosenGnoNetworkId, approvedOrigins, updateExtensionStorageStore } = useExtensionStorageStore((state) => state);
 
-  const allGnoChains = useMemo(() => [...(chainList?.iotaChains || [])], [chainList?.iotaChains]);
+  const allGnoChains = useMemo(() => [...(chainList?.gnoChains || [])], [chainList?.gnoChains]);
 
   const currentAccountSelectedGnoNetworkId = useMemo(() => {
     const selectedGnoChain = allGnoChains.find((network) => isMatchingUniqueChainId(network, chosenGnoNetworkId)) || allGnoChains[0];

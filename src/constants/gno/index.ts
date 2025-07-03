@@ -17,3 +17,15 @@ export const SWITCH_NETWORK_TYPE = {
   REDUNDANT_CHANGE_REQUEST: 'REDUNDANT_CHANGE_REQUEST',
   UNADDED_NETWORK: 'UNADDED_NETWORK',
 };
+
+export const RESPONSE_MESSAGE = {
+  CONNECTION_SUCCESS: 'The connection has been successfully established',
+  CONNECTION_FAILURE: 'The connection request has been rejected by the user.',
+};
+
+export const RESPONSE_CODE = {
+  SUCCESS: 0,
+  CONNECTION_FAILURE: 4000,
+};
+
+export const GNO_MEMO_MAX_BYTES = 256;

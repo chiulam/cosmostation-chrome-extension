@@ -18,7 +18,7 @@ import BalanceButton from '@/components/common/StandardInput/components/BalanceB
 import Fee from '@/components/Fee/GnoFee';
 import ReviewBottomSheet from '@/components/ReviewBottomSheet';
 import { COSMOS_DEFAULT_GAS, DEFAULT_GAS_MULTIPLY } from '@/constants/cosmos/gas';
-import { COSMOS_MEMO_MAX_BYTES } from '@/constants/cosmos/tx';
+import { GNO_MEMO_MAX_BYTES } from '@/constants/gno';
 import { useAutoFeeCurrencySelectionOnInit } from '@/hooks/gno/useAutoFeeCurrencySelectionOnInit';
 import { useFees } from '@/hooks/gno/useFees';
 import { useSimulate } from '@/hooks/gno/useSimulate';
@@ -185,10 +185,6 @@ export default function Gno({ coinId }: GnoProps) {
 
   const { data: estimatedGas, isFetching: isSimulating } = useSimulate({ coinId, messages: txMessages });
 
-  useEffect(() => {
-    console.log('estimatedGas', estimatedGas);
-  }, [estimatedGas]);
-
   const alternativeGas = useMemo(() => {
     const gasCoefficient = selectedCoinToSend?.chain.feeInfo.gasCoefficient || DEFAULT_GAS_MULTIPLY;
     const simulatedGas = estimatedGas ? times(estimatedGas, gasCoefficient, 0) : undefined;
@@ -335,7 +331,7 @@ export default function Gno({ coinId }: GnoProps) {
 
   const inputMemoErrorMessage = useMemo(() => {
     if (inputMemo) {
-      if (gt(getUtf8BytesLength(inputMemo), COSMOS_MEMO_MAX_BYTES)) {
+      if (gt(getUtf8BytesLength(inputMemo), GNO_MEMO_MAX_BYTES)) {
         return t('pages.wallet.send.$coinId.Entry.Gno.index.memoOverflow');
       }
     }

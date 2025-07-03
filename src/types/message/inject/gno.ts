@@ -1,9 +1,10 @@
 import type { GNO_METHOD_TYPE, GNO_NO_POPUP_METHOD_TYPE, GNO_POPUP_METHOD_TYPE } from '@/constants/gno/message';
 import type { RequestBase } from '@/types/message/inject';
 
-export type GnoRequest = GnoRequestAccount | GnoSignAndSendTransaction | GnoSignTransaction | GnoSwitchNetwork | GnoGetNetwork | GnoSignMessage;
+export type GnoRequest = GnoRequestAccount | GnoSignAndSendTransaction | GnoSignTransaction | GnoSwitchNetwork | GnoGetNetwork | GnoSignMessage | GnoConnect;
 
 export interface GnoResponse {
+  [GNO_METHOD_TYPE.GNO__CONNECT]: GnoConnectResponse;
   [GNO_METHOD_TYPE.GNO__REQUEST_ACCOUNT]: GnoRequestAccountResponse;
   [GNO_METHOD_TYPE.GNO__SIGN_AND_SEND_TRANSACTION]: GnoSignAndSendTransactionResponse;
   [GNO_METHOD_TYPE.GNO__SIGN_TRANSACTION]: GnoSignTransactionResponse;
@@ -19,6 +20,16 @@ export interface GnoBaseResponse<T> {
   message: string;
   data: T;
 }
+
+export interface GnoConnect extends RequestBase {
+  chainType: 'gno';
+  method: typeof GNO_POPUP_METHOD_TYPE.GNO__CONNECT;
+  params: undefined;
+}
+
+export interface GnoConnectData {}
+
+export interface GnoConnectResponse extends GnoBaseResponse<GnoConnectData> {}
 
 export interface GnoRequestAccount extends RequestBase {
   chainType: 'gno';

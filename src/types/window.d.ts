@@ -24,7 +24,13 @@ import type {
   BitSignPsbtsResposne,
 } from '@/types/message/inject/bitcoin';
 import type { CommonRequest } from '@/types/message/inject/common';
-import type { GnoSwitchNetworkResponse } from '@/types/message/inject/gno';
+import type {
+  GnoConnectResponse,
+  GnoSignAndSendTransactionResponse,
+  GnoSignTransactionResponse,
+  GnoSwitchNetworkResponse,
+  GnoTransactionParams,
+} from '@/types/message/inject/gno';
 import type {
   IotaRequestDisconnectResponse,
   IotaSignAndExecuteTransactionResponse,
@@ -133,6 +139,13 @@ declare global {
 
   interface GnoProvider {
     SwitchNetwork: (chainId: string) => Promise<GnoSwitchNetworkResponse>;
+    AddEstablish: () => Promise<GnoConnectResponse>;
+    Connect: () => Promise<GnoConnectResponse>;
+    Sign: (data: GnoTransactionParams) => Promise<GnoSignTransactionResponse>;
+    SignTx: (data: GnoTransactionParams) => Promise<GnoSignTransactionResponse>;
+    DoContract: (data: GnoTransactionParams) => Promise<GnoSignAndSendTransactionResponse>;
+    SignAndSendTransaction: (data: GnoTransactionParams) => Promise<GnoSignAndSendTransactionResponse>;
+    SignTransaction: (data: GnoTransactionParams) => Promise<GnoSignTransactionResponse>;
   }
 
   interface IotaProvider {
