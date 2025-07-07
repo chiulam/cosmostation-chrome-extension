@@ -29,14 +29,54 @@ const switchNetwork = async (chainId: string) => {
   return result;
 };
 
-const signTransaction = async (data: GnoTransactionParams) => {
-  const result = (await gnoRequestApp({ method: 'gno_signTransaction', params: data })) as GnoSignTransactionResponse;
-  return result;
+const signTransaction = async (data: GnoTransactionParams[0]) => {
+  try {
+    const params = [data, false];
+    const result = (await gnoRequestApp({ method: 'gno_signTransaction', params })) as GnoSignTransactionResponse;
+    return result;
+  } catch (e) {
+    if (typeof e === 'object' && e !== null && 'code' in e && e.code === 4001) {
+      const result: GnoSignTransactionResponse = {
+        code: 4000,
+        status: RESPONSE_STATUS.FAILURE,
+        message: '',
+        data: undefined,
+      };
+      return result;
+    }
+    const result: GnoSignTransactionResponse = {
+      code: 5000,
+      status: RESPONSE_STATUS.FAILURE,
+      message: '',
+      data: undefined,
+    };
+    return result;
+  }
 };
 
-const signAndSendTransaction = async (data: GnoTransactionParams) => {
-  const result = (await gnoRequestApp({ method: 'gno_signAndSendTransaction', params: data })) as GnoSignAndSendTransactionResponse;
-  return result;
+const signAndSendTransaction = async (data: GnoTransactionParams[0]) => {
+  try {
+    const params = [data, false];
+    const result = (await gnoRequestApp({ method: 'gno_signAndSendTransaction', params })) as GnoSignAndSendTransactionResponse;
+    return result;
+  } catch (e) {
+    if (typeof e === 'object' && e !== null && 'code' in e && e.code === 4001) {
+      const result: GnoSignAndSendTransactionResponse = {
+        code: 4000,
+        status: RESPONSE_STATUS.FAILURE,
+        message: '',
+        data: undefined,
+      };
+      return result;
+    }
+    const result: GnoSignAndSendTransactionResponse = {
+      code: 5000,
+      status: RESPONSE_STATUS.FAILURE,
+      message: '',
+      data: undefined,
+    };
+    return result;
+  }
 };
 
 export class CosmostationGno implements GnoProvider {

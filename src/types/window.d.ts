@@ -141,11 +141,11 @@ declare global {
     SwitchNetwork: (chainId: string) => Promise<GnoSwitchNetworkResponse>;
     AddEstablish: () => Promise<GnoConnectResponse>;
     Connect: () => Promise<GnoConnectResponse>;
-    Sign: (data: GnoTransactionParams) => Promise<GnoSignTransactionResponse>;
-    SignTx: (data: GnoTransactionParams) => Promise<GnoSignTransactionResponse>;
-    DoContract: (data: GnoTransactionParams) => Promise<GnoSignAndSendTransactionResponse>;
-    SignAndSendTransaction: (data: GnoTransactionParams) => Promise<GnoSignAndSendTransactionResponse>;
-    SignTransaction: (data: GnoTransactionParams) => Promise<GnoSignTransactionResponse>;
+    Sign: (data: GnoTransactionParams[0]) => Promise<GnoSignTransactionResponse>;
+    SignTx: (data: GnoTransactionParams[0]) => Promise<GnoSignTransactionResponse>;
+    DoContract: (data: GnoTransactionParams[0]) => Promise<GnoSignAndSendTransactionResponse>;
+    SignAndSendTransaction: (data: GnoTransactionParams[0]) => Promise<GnoSignAndSendTransactionResponse>;
+    SignTransaction: (data: GnoTransactionParams[0]) => Promise<GnoSignTransactionResponse>;
   }
 
   interface IotaProvider {

@@ -18,7 +18,7 @@ export interface GnoBaseResponse<T> {
   status: string;
   // type: string;
   message: string;
-  data: T;
+  data?: T;
 }
 
 export interface GnoConnect extends RequestBase {
@@ -45,12 +45,15 @@ export interface Message {
   type: string;
   value: unknown;
 }
-export interface GnoTransactionParams {
-  tx: {
+
+export type GnoTransactionParams = [
+  {
     messages: Message[];
     memo?: string;
-  };
-}
+  },
+  boolean,
+];
+
 export interface GnoSignAndSendTransaction extends RequestBase {
   chainType: 'gno';
   method: typeof GNO_POPUP_METHOD_TYPE.GNO__SIGN_AND_SEND_TRANSACTION;
@@ -58,7 +61,6 @@ export interface GnoSignAndSendTransaction extends RequestBase {
 }
 
 export interface GnoSignAndSendTransactionData {
-  height: number;
   hash: string;
 }
 
@@ -72,6 +74,7 @@ export interface GnoSignTransaction extends RequestBase {
 
 export interface GnoSignTransactionData {
   encodedTransaction: string;
+  signed?: unknown;
 }
 
 export interface GnoSignTransactionResponse extends GnoBaseResponse<GnoSignTransactionData> {}

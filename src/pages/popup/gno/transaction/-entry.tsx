@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Long from 'long';
 import { decodeTxMessages } from '@gnolang/gno-js-client';
-import type { Tx } from '@gnolang/tm2-js-client';
+import { JSONRPCProvider, TransactionEndpoint, Tx, Wallet } from '@gnolang/tm2-js-client';
 
 import BaseBody from '@/components/BaseLayout/components/BaseBody';
 import EdgeAligner from '@/components/BaseLayout/components/EdgeAligner';
@@ -28,7 +28,13 @@ import BaseTxInfo from '@/pages/popup/-components/BaseTxInfo';
 import DappInfo from '@/pages/popup/-components/DappInfo';
 import MemoInput from '@/pages/popup/-components/MemoInput';
 import RawTx from '@/pages/popup/-components/RawTx';
-import type { GnoSignAndSendTransaction, GnoSignTransaction } from '@/types/message/inject/gno';
+import type {
+  GnoSignAndSendTransaction,
+  GnoSignAndSendTransactionResponse,
+  GnoSignTransaction,
+  GnoSignTransactionData,
+  GnoSignTransactionResponse,
+} from '@/types/message/inject/gno';
 import { getGnoFeeStepNames } from '@/utils/gno/fee';
 import { encodeMessageValue } from '@/utils/gno/transaction';
 import { ceil, gt, gte, times } from '@/utils/numbers';
@@ -75,7 +81,7 @@ export default function Entry({ request }: EntryProps) {
 
   const { feeAssets, defaultGasRateKey } = useFees({ coinId: accountAssetCoinId });
 
-  const { params, origin } = request;
+  const { params, origin, method } = request;
 
   const { siteIconURL } = useSiteIconURL(origin);
   const siteTitle = getSiteTitle(origin);
@@ -93,7 +99,7 @@ export default function Entry({ request }: EntryProps) {
     setTabValue(newTabValue);
   };
 
-  const { tx: inputTx } = params;
+  const inputTx = params[0];
 
   const keyPair = useMemo(
     () => currentGnoNetwork && getKeypair(currentGnoNetwork, currentAccount, currentPassword),
@@ -272,6 +278,100 @@ export default function Entry({ request }: EntryProps) {
         throw new Error('accountAsset does not exist');
       }
 
+      if (!selectedFeeOption || !selectedFeeOption.denom) {
+        throw new Error('Failed to get current fee asset');
+      }
+
+      if (!currentGnoNetwork) {
+        throw new Error('currentGnoNetwork does not exist');
+      }
+
+      if (!tx) {
+        throw new Error('tx does not exist');
+      }
+
+      const privateKey = keyPair.privateKey;
+
+      const rpcURLs = currentGnoNetwork.rpcUrls.map((item) => item.url);
+
+      const provider = new JSONRPCProvider(rpcURLs[0]);
+
+      const wallet = await Wallet.fromPrivateKey(Buffer.from(privateKey, 'hex'), { addressPrefix: currentGnoNetwork.accountPrefix });
+      wallet.connect(provider);
+
+      const signedTx = await wallet.signTransaction(tx, decodeTxMessages);
+
+      const encodedTransaction = Buffer.from(Tx.encode(signedTx).finish()).toString('base64');
+
+      if (method === 'gno_signTransaction') {
+        const messages = decodeTxMessages(signedTx.messages);
+        const signatures = signedTx.signatures.map((item) => {
+          const pubKeyValue = item.pubKey?.value ? Buffer.from(item.pubKey.value).toString('base64') : '';
+          const pubKeyTypeUrl = item.pubKey?.typeUrl;
+
+          return {
+            pubKey: {
+              typeUrl: pubKeyTypeUrl,
+              value: pubKeyValue,
+            },
+            signature: Buffer.from(item.signature).toString('base64'),
+          };
+        });
+
+        const returnData: GnoSignTransactionData = {
+          signed: { ...signedTx, messages, signatures },
+          encodedTransaction,
+        };
+
+        const result: GnoSignTransactionResponse = {
+          code: 0,
+          status: 'success',
+          message: '',
+          data: returnData,
+        };
+
+        await incrementTxCountForOrigin(request.origin);
+
+        sendMessage({
+          target: 'CONTENT',
+          method: 'responseApp',
+          origin: request.origin,
+          requestId: request.requestId,
+          tabId: request.tabId,
+          params: {
+            id: request.requestId,
+            result,
+          },
+        });
+      }
+
+      if (method === 'gno_signAndSendTransaction') {
+        const response = await wallet.sendTransaction(signedTx, TransactionEndpoint.BROADCAST_TX_SYNC);
+
+        const result: GnoSignAndSendTransactionResponse = {
+          code: 0,
+          status: 'success',
+          message: '',
+          data: {
+            hash: response.hash,
+          },
+        };
+
+        await incrementTxCountForOrigin(request.origin);
+
+        sendMessage({
+          target: 'CONTENT',
+          method: 'responseApp',
+          origin: request.origin,
+          requestId: request.requestId,
+          tabId: request.tabId,
+          params: {
+            id: request.requestId,
+            result,
+          },
+        });
+      }
+
       // const signature = await (async () => {
       //   if (currentAccount.type === 'MNEMONIC' || currentAccount.type === 'PRIVATE_KEY') {
       //     if (!keyPair.privateKey) {
@@ -315,20 +415,20 @@ export default function Entry({ request }: EntryProps) {
       //   },
       // });
     } catch {
-      // sendMessage({
-      //   target: 'CONTENT',
-      //   method: 'responseApp',
-      //   origin: request.origin,
-      //   requestId: request.requestId,
-      //   tabId: request.tabId,
-      //   params: {
-      //     id: request.requestId,
-      //     error: {
-      //       code: RPC_ERROR.INVALID_INPUT,
-      //       message: `${RPC_ERROR_MESSAGE[RPC_ERROR.INVALID_INPUT]}`,
-      //     },
-      //   },
-      // });
+      sendMessage({
+        target: 'CONTENT',
+        method: 'responseApp',
+        origin: request.origin,
+        requestId: request.requestId,
+        tabId: request.tabId,
+        params: {
+          id: request.requestId,
+          error: {
+            code: RPC_ERROR.INVALID_INPUT,
+            message: `${RPC_ERROR_MESSAGE[RPC_ERROR.INVALID_INPUT]}`,
+          },
+        },
+      });
     } finally {
       setIsProcessing(false);
 
