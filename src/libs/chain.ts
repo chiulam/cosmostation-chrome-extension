@@ -28,7 +28,9 @@ export async function getChains() {
     };
   });
 
-  const supportedChains = chainInfos.filter((chainInfo) => chainInfo.params.chainlist_params?.is_support_extension_wallet || chainInfo.id === 'gno-test');
+  const supportedChains = chainInfos.filter(
+    (chainInfo) => chainInfo.params.chainlist_params?.is_support_extension_wallet || chainInfo.id === 'gno-test' || chainInfo.id === 'gno',
+  );
 
   const cosmosChains = supportedChains.filter((chainInfo) => chainInfo.params.chainlist_params?.chain_type?.includes('cosmos'));
   const evmChains = supportedChains.filter((chainInfo) => chainInfo.params.chainlist_params?.chain_type?.includes('evm'));

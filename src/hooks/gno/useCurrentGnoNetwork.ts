@@ -37,7 +37,7 @@ export function useCurrentGnoNetwork() {
   };
 
   return {
-    iotaNetworks: allGnoChains,
+    gnoNetworks: allGnoChains,
     currentGnoNetwork,
     setCurrentGnoNetwork,
   };
