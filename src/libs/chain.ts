@@ -22,15 +22,54 @@ export async function getChains() {
   const chainInfos = chainIds.map((chainId) => {
     const chainInfo = chains[chainId];
 
+    // test
+    if (chainId === 'gno') {
+      return {
+        id: chainId,
+        ...chainInfo,
+        params: {
+          ...chainInfo.params,
+          chainlist_params: {
+            ...chainInfo.params.chainlist_params,
+            chain_type: ['gno'],
+            is_support_extension_wallet: true,
+            cosmos_rpc_endpoint: [
+              {
+                provider: 'Gno Land',
+                url: 'https://rpc.test6.testnets.gno.land',
+              },
+            ],
+            chain_id_cosmos: 'test6',
+          },
+        },
+      };
+    }
+
+    if (chainId === 'gno-testnet') {
+      return {
+        id: chainId,
+        ...chainInfo,
+        params: {
+          ...chainInfo.params,
+          chainlist_params: {
+            ...chainInfo.params.chainlist_params,
+            chain_type: ['gno'],
+            is_support_extension_wallet: true,
+            chain_id_cosmos: 'staging',
+          },
+        },
+      };
+    }
+
+    // test end
+
     return {
       id: chainId,
       ...chainInfo,
     };
   });
 
-  const supportedChains = chainInfos.filter(
-    (chainInfo) => chainInfo.params.chainlist_params?.is_support_extension_wallet || chainInfo.id === 'gno-test' || chainInfo.id === 'gno',
-  );
+  const supportedChains = chainInfos.filter((chainInfo) => chainInfo.params.chainlist_params?.is_support_extension_wallet);
 
   const cosmosChains = supportedChains.filter((chainInfo) => chainInfo.params.chainlist_params?.chain_type?.includes('cosmos'));
   const evmChains = supportedChains.filter((chainInfo) => chainInfo.params.chainlist_params?.chain_type?.includes('evm'));

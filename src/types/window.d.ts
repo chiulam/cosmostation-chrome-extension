@@ -139,6 +139,7 @@ declare global {
 
   interface GnoProvider {
     SwitchNetwork: (chainId: string) => Promise<GnoSwitchNetworkResponse>;
+    GetNetwork: () => Promise<GnoSwitchNetworkResponse>;
     AddEstablish: () => Promise<GnoConnectResponse>;
     Connect: () => Promise<GnoConnectResponse>;
     Sign: (data: GnoTransactionParams[0]) => Promise<GnoSignTransactionResponse>;

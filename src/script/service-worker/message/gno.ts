@@ -1,15 +1,18 @@
 import { ETHEREUM_RPC_ERROR_MESSAGE, RPC_ERROR, RPC_ERROR_MESSAGE } from '@/constants/error';
 import { RESPONSE_MESSAGE, RESPONSE_STATUS } from '@/constants/gno';
 import { GNO_METHOD_TYPE, GNO_NO_POPUP_METHOD_TYPE, GNO_POPUP_METHOD_TYPE } from '@/constants/gno/message';
+import { getChains } from '@/libs/chain';
 // import { getAddress, getKeypair } from '@/libs/address';
 // import { getChains } from '@/libs/chain';
 import { sendMessage } from '@/libs/extension';
 import type { ResponseAppMessage } from '@/types/message/content';
-import type { GnoConnect, GnoConnectResponse, GnoRequest } from '@/types/message/inject/gno';
+import type { GnoConnect, GnoConnectResponse, GnoRequest, GnoSwitchNetwork } from '@/types/message/inject/gno';
 import { GnoRPCError } from '@/utils/error';
 import { refreshOriginConnectionTime } from '@/utils/origins';
 import { processRequest } from '@/utils/requestApp';
 import { extensionLocalStorage } from '@/utils/storage';
+
+import { gnoSwitchNetworkParamsSchema } from './schema';
 // import { isEqualsIgnoringCase } from '@/utils/string';
 
 export async function gnoProcess(message: GnoRequest) {
@@ -23,7 +26,7 @@ export async function gnoProcess(message: GnoRequest) {
   const gnoPopupMethods = Object.values(GNO_POPUP_METHOD_TYPE) as string[];
   const gnoNoPopupMethods = Object.values(GNO_NO_POPUP_METHOD_TYPE) as string[];
 
-  const { currentAccountAllowedOrigins, currentAccount } = await extensionLocalStorage();
+  const { currentAccountAllowedOrigins, currentAccount, currentGnoNetwork } = await extensionLocalStorage();
 
   // const { currentPassword } = await extensionSessionStorage();
 
@@ -80,8 +83,66 @@ export async function gnoProcess(message: GnoRequest) {
           throw new GnoRPCError(RPC_ERROR.INVALID_PARAMS, `${e as string}`, requestId);
         }
       }
+
+      if (method === 'gno_switchNetwork') {
+        const { gnoChains } = await getChains();
+        const { params } = message;
+
+        const chainIds = gnoChains.map((chain) => chain.chainId);
+        try {
+          const schema = gnoSwitchNetworkParamsSchema(chainIds);
+
+          const validatedParams = (await schema.validateAsync(params)) as GnoSwitchNetwork['params'];
+
+          if (validatedParams[0] === currentGnoNetwork.chainId) {
+            sendMessage<ResponseAppMessage<GnoSwitchNetwork>>({
+              target: 'CONTENT',
+              method: 'responseApp',
+              origin,
+              requestId,
+              tabId,
+              params: {
+                id: requestId,
+                result: {
+                  code: 0,
+                  status: RESPONSE_STATUS.SUCCESS,
+                  message: '',
+                  data: { chainId: currentGnoNetwork.chainId },
+                },
+              },
+            });
+
+            return;
+          }
+
+          await processRequest({ ...message, method: method, params: validatedParams });
+        } catch (e) {
+          throw new GnoRPCError(RPC_ERROR.INVALID_PARAMS, `${e as string}`, requestId);
+        }
+      }
     } else if (gnoNoPopupMethods.includes(method)) {
-      console.log('dddd');
+      // TODO: Implement gnoNoPopupMethods
+
+      if (method === 'gno_getNetwork') {
+        sendMessage<ResponseAppMessage<GnoSwitchNetwork>>({
+          target: 'CONTENT',
+          method: 'responseApp',
+          origin,
+          requestId,
+          tabId,
+          params: {
+            id: requestId,
+            result: {
+              code: 0,
+              status: RESPONSE_STATUS.SUCCESS,
+              message: '',
+              data: { chainId: currentGnoNetwork.chainId },
+            },
+          },
+        });
+
+        return;
+      }
     } else {
       throw new GnoRPCError(RPC_ERROR.INVALID_REQUEST, RPC_ERROR_MESSAGE[RPC_ERROR.INVALID_REQUEST], message.requestId);
     }

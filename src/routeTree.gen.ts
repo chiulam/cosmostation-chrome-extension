@@ -54,6 +54,7 @@ import { Route as PopupSuiSignMessageIndexImport } from './pages/popup/sui/sign-
 import { Route as PopupIotaTransactionIndexImport } from './pages/popup/iota/transaction/index'
 import { Route as PopupIotaSignMessageIndexImport } from './pages/popup/iota/sign-message/index'
 import { Route as PopupGnoTransactionIndexImport } from './pages/popup/gno/transaction/index'
+import { Route as PopupGnoSwitchNetworkIndexImport } from './pages/popup/gno/switch-network/index'
 import { Route as PopupEvmTransactionIndexImport } from './pages/popup/evm/transaction/index'
 import { Route as PopupEvmSwitchNetworkIndexImport } from './pages/popup/evm/switch-network/index'
 import { Route as PopupEvmAddTokenIndexImport } from './pages/popup/evm/add-token/index'
@@ -376,6 +377,14 @@ const PopupGnoTransactionIndexRoute = PopupGnoTransactionIndexImport.update({
   path: '/popup/gno/transaction/',
   getParentRoute: () => rootRoute,
 } as any)
+
+const PopupGnoSwitchNetworkIndexRoute = PopupGnoSwitchNetworkIndexImport.update(
+  {
+    id: '/popup/gno/switch-network/',
+    path: '/popup/gno/switch-network/',
+    getParentRoute: () => rootRoute,
+  } as any,
+)
 
 const PopupEvmTransactionIndexRoute = PopupEvmTransactionIndexImport.update({
   id: '/popup/evm/transaction/',
@@ -1120,6 +1129,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PopupEvmTransactionIndexImport
       parentRoute: typeof rootRoute
     }
+    '/popup/gno/switch-network/': {
+      id: '/popup/gno/switch-network/'
+      path: '/popup/gno/switch-network'
+      fullPath: '/popup/gno/switch-network'
+      preLoaderRoute: typeof PopupGnoSwitchNetworkIndexImport
+      parentRoute: typeof rootRoute
+    }
     '/popup/gno/transaction/': {
       id: '/popup/gno/transaction/'
       path: '/popup/gno/transaction'
@@ -1428,6 +1444,7 @@ export interface FileRoutesByFullPath {
   '/popup/evm/add-token': typeof PopupEvmAddTokenIndexRoute
   '/popup/evm/switch-network': typeof PopupEvmSwitchNetworkIndexRoute
   '/popup/evm/transaction': typeof PopupEvmTransactionIndexRoute
+  '/popup/gno/switch-network': typeof PopupGnoSwitchNetworkIndexRoute
   '/popup/gno/transaction': typeof PopupGnoTransactionIndexRoute
   '/popup/iota/sign-message': typeof PopupIotaSignMessageIndexRoute
   '/popup/iota/transaction': typeof PopupIotaTransactionIndexRoute
@@ -1523,6 +1540,7 @@ export interface FileRoutesByTo {
   '/popup/evm/add-token': typeof PopupEvmAddTokenIndexRoute
   '/popup/evm/switch-network': typeof PopupEvmSwitchNetworkIndexRoute
   '/popup/evm/transaction': typeof PopupEvmTransactionIndexRoute
+  '/popup/gno/switch-network': typeof PopupGnoSwitchNetworkIndexRoute
   '/popup/gno/transaction': typeof PopupGnoTransactionIndexRoute
   '/popup/iota/sign-message': typeof PopupIotaSignMessageIndexRoute
   '/popup/iota/transaction': typeof PopupIotaTransactionIndexRoute
@@ -1619,6 +1637,7 @@ export interface FileRoutesById {
   '/popup/evm/add-token/': typeof PopupEvmAddTokenIndexRoute
   '/popup/evm/switch-network/': typeof PopupEvmSwitchNetworkIndexRoute
   '/popup/evm/transaction/': typeof PopupEvmTransactionIndexRoute
+  '/popup/gno/switch-network/': typeof PopupGnoSwitchNetworkIndexRoute
   '/popup/gno/transaction/': typeof PopupGnoTransactionIndexRoute
   '/popup/iota/sign-message/': typeof PopupIotaSignMessageIndexRoute
   '/popup/iota/transaction/': typeof PopupIotaTransactionIndexRoute
@@ -1716,6 +1735,7 @@ export interface FileRouteTypes {
     | '/popup/evm/add-token'
     | '/popup/evm/switch-network'
     | '/popup/evm/transaction'
+    | '/popup/gno/switch-network'
     | '/popup/gno/transaction'
     | '/popup/iota/sign-message'
     | '/popup/iota/transaction'
@@ -1810,6 +1830,7 @@ export interface FileRouteTypes {
     | '/popup/evm/add-token'
     | '/popup/evm/switch-network'
     | '/popup/evm/transaction'
+    | '/popup/gno/switch-network'
     | '/popup/gno/transaction'
     | '/popup/iota/sign-message'
     | '/popup/iota/transaction'
@@ -1904,6 +1925,7 @@ export interface FileRouteTypes {
     | '/popup/evm/add-token/'
     | '/popup/evm/switch-network/'
     | '/popup/evm/transaction/'
+    | '/popup/gno/switch-network/'
     | '/popup/gno/transaction/'
     | '/popup/iota/sign-message/'
     | '/popup/iota/transaction/'
@@ -2000,6 +2022,7 @@ export interface RootRouteChildren {
   PopupEvmAddTokenIndexRoute: typeof PopupEvmAddTokenIndexRoute
   PopupEvmSwitchNetworkIndexRoute: typeof PopupEvmSwitchNetworkIndexRoute
   PopupEvmTransactionIndexRoute: typeof PopupEvmTransactionIndexRoute
+  PopupGnoSwitchNetworkIndexRoute: typeof PopupGnoSwitchNetworkIndexRoute
   PopupGnoTransactionIndexRoute: typeof PopupGnoTransactionIndexRoute
   PopupIotaSignMessageIndexRoute: typeof PopupIotaSignMessageIndexRoute
   PopupIotaTransactionIndexRoute: typeof PopupIotaTransactionIndexRoute
@@ -2106,6 +2129,7 @@ const rootRouteChildren: RootRouteChildren = {
   PopupEvmAddTokenIndexRoute: PopupEvmAddTokenIndexRoute,
   PopupEvmSwitchNetworkIndexRoute: PopupEvmSwitchNetworkIndexRoute,
   PopupEvmTransactionIndexRoute: PopupEvmTransactionIndexRoute,
+  PopupGnoSwitchNetworkIndexRoute: PopupGnoSwitchNetworkIndexRoute,
   PopupGnoTransactionIndexRoute: PopupGnoTransactionIndexRoute,
   PopupIotaSignMessageIndexRoute: PopupIotaSignMessageIndexRoute,
   PopupIotaTransactionIndexRoute: PopupIotaTransactionIndexRoute,
@@ -2223,6 +2247,7 @@ export const routeTree = rootRoute
         "/popup/evm/add-token/",
         "/popup/evm/switch-network/",
         "/popup/evm/transaction/",
+        "/popup/gno/switch-network/",
         "/popup/gno/transaction/",
         "/popup/iota/sign-message/",
         "/popup/iota/transaction/",
@@ -2430,6 +2455,9 @@ export const routeTree = rootRoute
     },
     "/popup/evm/transaction/": {
       "filePath": "popup/evm/transaction/index.tsx"
+    },
+    "/popup/gno/switch-network/": {
+      "filePath": "popup/gno/switch-network/index.tsx"
     },
     "/popup/gno/transaction/": {
       "filePath": "popup/gno/transaction/index.tsx"

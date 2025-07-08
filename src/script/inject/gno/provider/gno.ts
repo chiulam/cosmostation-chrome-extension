@@ -1,6 +1,7 @@
 import { RESPONSE_CODE, RESPONSE_MESSAGE, RESPONSE_STATUS } from '@/constants/gno';
 import type {
   GnoConnectResponse,
+  GnoGetNetworkResponse,
   GnoSignAndSendTransactionResponse,
   GnoSignTransactionResponse,
   GnoSwitchNetworkResponse,
@@ -19,6 +20,21 @@ const connect = async () => {
       status: RESPONSE_STATUS.FAILURE,
       message: RESPONSE_MESSAGE.CONNECTION_FAILURE,
       data: {},
+    };
+    return result;
+  }
+};
+
+const getNetwork = async () => {
+  try {
+    const result = (await gnoRequestApp({ method: 'gno_getNetwork', params: undefined })) as GnoGetNetworkResponse;
+    return result;
+  } catch {
+    const result: GnoGetNetworkResponse = {
+      code: RESPONSE_CODE.CONNECTION_FAILURE,
+      status: RESPONSE_STATUS.FAILURE,
+      message: RESPONSE_MESSAGE.CONNECTION_FAILURE,
+      data: undefined,
     };
     return result;
   }
@@ -99,4 +115,5 @@ export class CosmostationGno implements GnoProvider {
   Connect = connect;
   SignAndSendTransaction = signAndSendTransaction;
   SignTransaction = signTransaction;
+  GetNetwork = getNetwork;
 }

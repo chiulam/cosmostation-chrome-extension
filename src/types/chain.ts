@@ -191,7 +191,7 @@ export interface IotaChain extends ChainBase {
 
 export interface GnoChain extends ChainBase {
   chainType: Extract<ChainType, 'gno'>;
-  chainId: string | number;
+  chainId: string;
   accountPrefix: string;
   mainAssetDenom: string | null;
   chainDefaultCoinDenoms?: string[] | null;

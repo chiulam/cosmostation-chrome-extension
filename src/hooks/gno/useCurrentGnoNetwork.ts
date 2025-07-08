@@ -31,9 +31,7 @@ export function useCurrentGnoNetwork() {
 
     const origins = Array.from(new Set(approvedOrigins.map((item) => item.origin)));
 
-    const networkName = network.isTestnet ? 'testnet' : network.isDevnet ? 'devnet' : 'mainnet';
-
-    emitToWeb({ event: 'chainChanged', chainType: 'gno', data: { result: networkName } }, origins);
+    emitToWeb({ event: 'changedNetwork', chainType: 'gno', data: { result: network.chainId } }, origins);
   };
 
   return {
