@@ -3133,6 +3133,23 @@
             "infoDescription": "Upon authorization, the website will be allowed to access addresses within this network",
             "reject": "Reject"
           }
+        },
+        "sign-message": {
+          "entry": {
+            "signatureRequest": "Signature Request",
+            "message": "Message",
+            "reject": "Reject",
+            "sign": "Sign"
+          }
+        },
+        "transaction": {
+          "entry": {
+            "insufficientFeeAmount": "Insufficient fee",
+            "reject": "Reject",
+            "sign": "Sign",
+            "notSimulated": "Simulating transaction...",
+            "memoOverflow": "Memo is too long. Please shorten it."
+          }
         }
       }
     },

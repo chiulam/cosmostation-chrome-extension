@@ -27,6 +27,7 @@ import type { CommonRequest } from '@/types/message/inject/common';
 import type {
   GnoConnectResponse,
   GnoSignAndSendTransactionResponse,
+  GnoSignMessageResponse,
   GnoSignTransactionResponse,
   GnoSwitchNetworkResponse,
   GnoTransactionParams,
@@ -147,6 +148,7 @@ declare global {
     DoContract: (data: GnoTransactionParams[0]) => Promise<GnoSignAndSendTransactionResponse>;
     SignAndSendTransaction: (data: GnoTransactionParams[0]) => Promise<GnoSignAndSendTransactionResponse>;
     SignTransaction: (data: GnoTransactionParams[0]) => Promise<GnoSignTransactionResponse>;
+    SignMessage: (data: string) => Promise<GnoSignMessageResponse>;
   }
 
   interface IotaProvider {

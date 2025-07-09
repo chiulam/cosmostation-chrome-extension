@@ -84,6 +84,19 @@ export async function gnoProcess(message: GnoRequest) {
         }
       }
 
+      if (method === 'gno_signMessage') {
+        const { params } = message;
+        try {
+          await processRequest({ ...message, method: method, params });
+        } catch (e) {
+          if (e instanceof GnoRPCError) {
+            throw e;
+          }
+
+          throw new GnoRPCError(RPC_ERROR.INVALID_PARAMS, `${e as string}`, requestId);
+        }
+      }
+
       if (method === 'gno_switchNetwork') {
         const { gnoChains } = await getChains();
         const { params } = message;

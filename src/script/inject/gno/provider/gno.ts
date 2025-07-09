@@ -3,6 +3,7 @@ import type {
   GnoConnectResponse,
   GnoGetNetworkResponse,
   GnoSignAndSendTransactionResponse,
+  GnoSignMessageResponse,
   GnoSignTransactionResponse,
   GnoSwitchNetworkResponse,
   GnoTransactionParams,
@@ -95,6 +96,31 @@ const signAndSendTransaction = async (data: GnoTransactionParams[0]) => {
   }
 };
 
+const signMessage = async (data: string) => {
+  try {
+    const params = [data];
+    const result = (await gnoRequestApp({ method: 'gno_signMessage', params })) as GnoSignMessageResponse;
+    return result;
+  } catch (e) {
+    if (typeof e === 'object' && e !== null && 'code' in e && e.code === 4001) {
+      const result: GnoSignMessageResponse = {
+        code: 4000,
+        status: RESPONSE_STATUS.FAILURE,
+        message: '',
+        data: undefined,
+      };
+      return result;
+    }
+    const result: GnoSignMessageResponse = {
+      code: 5000,
+      status: RESPONSE_STATUS.FAILURE,
+      message: '',
+      data: undefined,
+    };
+    return result;
+  }
+};
+
 export class CosmostationGno implements GnoProvider {
   private static instance: GnoProvider;
 
@@ -113,6 +139,7 @@ export class CosmostationGno implements GnoProvider {
 
   // custom
   Connect = connect;
+  SignMessage = signMessage;
   SignAndSendTransaction = signAndSendTransaction;
   SignTransaction = signTransaction;
   GetNetwork = getNetwork;

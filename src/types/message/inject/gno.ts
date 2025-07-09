@@ -106,13 +106,12 @@ export interface GnoGetNetworkResponse extends GnoBaseResponse<GnoGetNetworkData
 export interface GnoSignMessage extends RequestBase {
   chainType: 'gno';
   method: typeof GNO_POPUP_METHOD_TYPE.GNO__SIGN_MESSAGE;
-  params: {
-    message: string;
-  };
+  params: [string];
 }
 
 export interface GnoSignMessageData {
   signature: string;
+  publicKey: string;
 }
 
 export interface GnoSignMessageResponse extends GnoBaseResponse<GnoSignMessageData> {}

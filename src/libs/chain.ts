@@ -36,7 +36,7 @@ export async function getChains() {
             cosmos_rpc_endpoint: [
               {
                 provider: 'Gno Land',
-                url: 'https://rpc.test6.testnets.gno.land',
+                url: 'https://test6.onbloc.xyz',
               },
             ],
             chain_id_cosmos: 'test6',

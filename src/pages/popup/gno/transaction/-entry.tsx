@@ -244,7 +244,7 @@ export default function Entry({ request }: EntryProps) {
   const inputMemoErrorMessage = useMemo(() => {
     if (signingMemo) {
       if (gt(getUtf8BytesLength(signingMemo), GNO_MEMO_MAX_BYTES)) {
-        return t('pages.popup.cosmos.sign.amino.entry.memoOverflow');
+        return t('pages.popup.gno.transaction.entry.memoOverflow');
       }
     }
     return '';
@@ -252,11 +252,11 @@ export default function Entry({ request }: EntryProps) {
 
   const errorMessage = useMemo(() => {
     if (!gte(alternativeFeeAsset?.balance || '0', currentCeilFeeAmount)) {
-      return t('pages.popup.cosmos.sign.amino.entry.insufficientFeeAmount');
+      return t('pages.popup.gno.transaction.entry.insufficientFeeAmount');
     }
 
     if (!isSimulated) {
-      return t('pages.popup.cosmos.sign.amino.entry.notSimulated');
+      return t('pages.popup.gno.transaction.entry.notSimulated');
     }
 
     if (inputMemoErrorMessage) {
@@ -512,14 +512,14 @@ export default function Entry({ request }: EntryProps) {
               }}
               variant="dark"
             >
-              {t('pages.popup.cosmos.sign.amino.entry.reject')}
+              {t('pages.popup.gno.transaction.entry.reject')}
             </Button>
           }
           confirmButton={
             <Tooltip title={errorMessage} varient="error" placement="top">
               <div>
                 <Button isProgress={isProcessing} disabled={!!errorMessage} onClick={handleOnSign}>
-                  {t('pages.popup.cosmos.sign.amino.entry.sign')}
+                  {t('pages.popup.gno.transaction.entry.sign')}
                 </Button>
               </div>
             </Tooltip>

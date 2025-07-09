@@ -22,6 +22,7 @@ import { Route as EVMPersonalSign } from '@/pages/popup/evm/sign/personal-sign';
 import { Route as EVMSignTypedData } from '@/pages/popup/evm/sign/sign-typed-data';
 import { Route as EVMSwitchChain } from '@/pages/popup/evm/switch-network';
 import { Route as EVMTransaction } from '@/pages/popup/evm/transaction';
+import { Route as GnoSignMessage } from '@/pages/popup/gno/sign-message';
 import { Route as GnoSwitchNetwork } from '@/pages/popup/gno/switch-network';
 import { Route as GnoTransaction } from '@/pages/popup/gno/transaction';
 import { Route as IotaSignMessage } from '@/pages/popup/iota/sign-message';
@@ -241,6 +242,8 @@ const getNavigationPathForGnoRequest = (requestQueue: GnoRequest) => {
       return GnoTransaction.to;
     case 'gno_switchNetwork':
       return GnoSwitchNetwork.to;
+    case 'gno_signMessage':
+      return GnoSignMessage.to;
 
     default:
       return '/';
