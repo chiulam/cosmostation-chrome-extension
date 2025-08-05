@@ -79,7 +79,7 @@ export default function Entry({ request }: EntryProps) {
 
   const accountAssetCoinId = useMemo(() => (accountAsset ? getCoinId(accountAsset.asset) : ''), [accountAsset]);
 
-  const { feeAssets, defaultGasRateKey } = useFees({ coinId: accountAssetCoinId });
+  const { feeAssets } = useFees({ coinId: accountAssetCoinId });
 
   const { params, origin, method } = request;
 
@@ -124,8 +124,8 @@ export default function Entry({ request }: EntryProps) {
   const currentFeeStepKey = useMemo(() => {
     if (customFeeStepKey) return customFeeStepKey;
 
-    return defaultGasRateKey;
-  }, [customFeeStepKey, defaultGasRateKey]);
+    return 0;
+  }, [customFeeStepKey]);
 
   const [customFeeCoinId, setCustomFeeCoinId] = useState('');
 
@@ -212,6 +212,10 @@ export default function Entry({ request }: EntryProps) {
   const selectedFeeOption = useMemo(() => {
     return feeOptions[currentFeeStepKey];
   }, [currentFeeStepKey, feeOptions]);
+
+  console.log('selectedFeeOption', selectedFeeOption);
+  console.log('feeOptions', feeOptions);
+  console.log('currentFeeStepKey', currentFeeStepKey);
 
   const currentGas = selectedFeeOption.gas || '0';
 

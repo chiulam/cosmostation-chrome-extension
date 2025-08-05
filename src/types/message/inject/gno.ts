@@ -1,11 +1,11 @@
 import type { GNO_METHOD_TYPE, GNO_NO_POPUP_METHOD_TYPE, GNO_POPUP_METHOD_TYPE } from '@/constants/gno/message';
 import type { RequestBase } from '@/types/message/inject';
 
-export type GnoRequest = GnoRequestAccount | GnoSignAndSendTransaction | GnoSignTransaction | GnoSwitchNetwork | GnoGetNetwork | GnoSignMessage | GnoConnect;
+export type GnoRequest = GnoGetAccount | GnoSignAndSendTransaction | GnoSignTransaction | GnoSwitchNetwork | GnoGetNetwork | GnoSignMessage | GnoConnect;
 
 export interface GnoResponse {
   [GNO_METHOD_TYPE.GNO__CONNECT]: GnoConnectResponse;
-  [GNO_METHOD_TYPE.GNO__REQUEST_ACCOUNT]: GnoRequestAccountResponse;
+  [GNO_METHOD_TYPE.GNO__GET_ACCOUNT]: GnoGetAccountResponse;
   [GNO_METHOD_TYPE.GNO__SIGN_AND_SEND_TRANSACTION]: GnoSignAndSendTransactionResponse;
   [GNO_METHOD_TYPE.GNO__SIGN_TRANSACTION]: GnoSignTransactionResponse;
   [GNO_METHOD_TYPE.GNO__SWITCH_NETWORK]: GnoSwitchNetworkResponse;
@@ -31,15 +31,18 @@ export interface GnoConnectData {}
 
 export interface GnoConnectResponse extends GnoBaseResponse<GnoConnectData> {}
 
-export interface GnoRequestAccount extends RequestBase {
+export interface GnoGetAccount extends RequestBase {
   chainType: 'gno';
-  method: typeof GNO_POPUP_METHOD_TYPE.GNO__REQUEST_ACCOUNT;
+  method: typeof GNO_POPUP_METHOD_TYPE.GNO__GET_ACCOUNT;
   params: undefined;
 }
 
-export interface GnoRequestAccountData {}
+export interface GnoGetAccountData {
+  address: string;
+  publicKey: string | null;
+}
 
-export interface GnoRequestAccountResponse extends GnoBaseResponse<GnoRequestAccountData> {}
+export interface GnoGetAccountResponse extends GnoBaseResponse<GnoGetAccountData> {}
 
 export interface Message {
   type: string;

@@ -23,28 +23,6 @@ export async function getChains() {
     const chainInfo = chains[chainId];
 
     // test
-    if (chainId === 'gno') {
-      return {
-        id: chainId,
-        ...chainInfo,
-        params: {
-          ...chainInfo.params,
-          chainlist_params: {
-            ...chainInfo.params.chainlist_params,
-            chain_type: ['gno'],
-            is_support_extension_wallet: true,
-            cosmos_rpc_endpoint: [
-              {
-                provider: 'Gno Land',
-                url: 'https://test6.onbloc.xyz',
-              },
-            ],
-            chain_id_cosmos: 'test6',
-          },
-        },
-      };
-    }
-
     if (chainId === 'gno-testnet') {
       return {
         id: chainId,
@@ -53,13 +31,40 @@ export async function getChains() {
           ...chainInfo.params,
           chainlist_params: {
             ...chainInfo.params.chainlist_params,
+            cosmos_fee_info: {
+              ...chainInfo.params.chainlist_params.cosmos_fee_info,
+              rate: ['0.1ugnot'],
+              simulated_gas_multiply: 2,
+            },
             chain_type: ['gno'],
             is_support_extension_wallet: true,
-            chain_id_cosmos: 'staging',
+            cosmos_rpc_endpoint: [
+              {
+                provider: 'Gno Land',
+                url: 'http://34.170.95.222:26657',
+              },
+            ],
+            chain_id_cosmos: 'dev',
           },
         },
       };
     }
+
+    // if (chainId === 'gno-testnet') {
+    //   return {
+    //     id: chainId,
+    //     ...chainInfo,
+    //     params: {
+    //       ...chainInfo.params,
+    //       chainlist_params: {
+    //         ...chainInfo.params.chainlist_params,
+    //         chain_type: ['gno'],
+    //         is_support_extension_wallet: true,
+    //         chain_id_cosmos: 'staging',
+    //       },
+    //     },
+    //   };
+    // }
 
     // test end
 

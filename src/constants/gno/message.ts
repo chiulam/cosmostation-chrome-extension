@@ -1,6 +1,6 @@
 export const GNO_POPUP_METHOD_TYPE = {
   GNO__CONNECT: 'gno_connect',
-  GNO__REQUEST_ACCOUNT: 'gno_requestAccount',
+  GNO__GET_ACCOUNT: 'gno_getAccount',
   GNO__SIGN_AND_SEND_TRANSACTION: 'gno_signAndSendTransaction',
   GNO__SIGN_TRANSACTION: 'gno_signTransaction',
   GNO__SIGN_MESSAGE: 'gno_signMessage',

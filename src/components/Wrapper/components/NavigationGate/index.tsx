@@ -236,6 +236,8 @@ const getNavigationPathForGnoRequest = (requestQueue: GnoRequest) => {
   switch (requestQueue.method) {
     case 'gno_connect':
       return RequestAccount.to;
+    case 'gno_getAccount':
+      return RequestAccount.to;
     case 'gno_signAndSendTransaction':
       return GnoTransaction.to;
     case 'gno_signTransaction':
