@@ -8,4 +8,7 @@ export const devLogger = {
   error: (...args: unknown[]) => {
     if (__APP_MODE__ === 'development') console.error('[error]', ...args);
   },
+  logChiu: (...args: unknown[]) => {
+    console.log('[log]', ...args);
+  },
 };

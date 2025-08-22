@@ -38,6 +38,7 @@ import { getCosmosFeeStepNames } from '@/utils/cosmos/fee';
 import { getPublicKeyType, signDirect } from '@/utils/cosmos/msg';
 import { decodeProtobufMessage, protoTxBytes } from '@/utils/cosmos/proto';
 import { toUint8Array } from '@/utils/crypto';
+import { devLogger } from '@/utils/devLogger';
 import { ceil, divide, equal, gt, gte, times } from '@/utils/numbers';
 import { getCoinId, isMatchingCoinId, isSameChain } from '@/utils/queryParamGenerator';
 import { getUtf8BytesLength } from '@/utils/string';
@@ -249,15 +250,15 @@ export default function Entry({ request, chain }: EntryProps) {
 
     const alternativeFeeOptions = alternativeGasRate
       ? alternativeGasRate.map((item, i) => ({
-          gas: alternativeGas,
-          gasRate: item,
-          coinId: alternativeFeeCoinId,
-          decimals: alternativeFeeAsset?.asset.decimals || 0,
-          denom: alternativeFeeAsset?.asset.id,
-          coinGeckoId: alternativeFeeAsset?.asset.coinGeckoId,
-          symbol: alternativeFeeAsset?.asset.symbol || '',
-          title: feeStepNames[i],
-        }))
+        gas: alternativeGas,
+        gasRate: item,
+        coinId: alternativeFeeCoinId,
+        decimals: alternativeFeeAsset?.asset.decimals || 0,
+        denom: alternativeFeeAsset?.asset.id,
+        coinGeckoId: alternativeFeeAsset?.asset.coinGeckoId,
+        symbol: alternativeFeeAsset?.asset.symbol || '',
+        title: feeStepNames[i],
+      }))
       : [];
 
     return [dappFromOption, ...alternativeFeeOptions, customOption];
@@ -409,6 +410,8 @@ export default function Entry({ request, chain }: EntryProps) {
       const base64Signature = Buffer.from(signature).toString('base64');
 
       const base64PublicKey = Buffer.from(keyPair.publicKey, 'hex').toString('base64');
+
+      devLogger.logChiu('chiu direct handleOnSign', accountAsset, base64PublicKey);
 
       const publicKeyType = accountAsset.address.accountType.pubkeyType
         ? getPublicKeyType(resolvePubkeyType(chain, accountAsset.address))

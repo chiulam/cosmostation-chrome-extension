@@ -62,6 +62,8 @@ export function resolvePubkeyType(chain: CosmosChain | CustomCosmosChain, addres
     return '/cosmos.crypto.secp256k1.PubKey';
   }
 
+  devLogger.logChiu('chiu resolvePubkeyType', chain, address);
+
   return address.accountType.pubkeyType || '/cosmos.crypto.secp256k1.PubKey';
 }
 

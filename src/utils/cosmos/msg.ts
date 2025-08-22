@@ -26,6 +26,7 @@ import type {
 import type { EurekaContract, SignDirectDoc } from '@/types/cosmos/direct';
 
 import { toUint8Array } from '../crypto';
+import { devLogger } from '../devLogger';
 
 export function signAmino(signDoc: SignAminoDoc, privateKey: Buffer, chain: CosmosChain) {
   const sha256SignDoc = (() => {
@@ -77,6 +78,8 @@ export const getPublicKeyType = (pubkeyType: string) => {
     pubkeyType === '/ethermint.crypto.v1.ethsecp256k1.PubKey' ||
     pubkeyType === '/cosmos.evm.crypto.v1.ethsecp256k1.PubKey'
   ) {
+    devLogger.logChiu('chiu here', pubkeyType)
+
     return PUBLIC_KEY_TYPE.ETH_SECP256K1;
   }
 
